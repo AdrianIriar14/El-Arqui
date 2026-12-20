@@ -45,7 +45,13 @@ ESQUEMA_RESPUESTA = {
 
 logging.basicConfig(level=logging.INFO)
 
-app = Flask(__name__)
+FRONTEND_DIR = BASE_DIR / "frontend"
+
+app = Flask(
+    __name__,
+    template_folder=str(FRONTEND_DIR / "templates"),
+    static_folder=str(FRONTEND_DIR / "static"),
+)
 # Margen de 1 MB para las cabeceras del formulario; el tamaño de la imagen se valida aparte.
 app.config["MAX_CONTENT_LENGTH"] = (TAMANO_MAXIMO_MB + 1) * 1024 * 1024
 db = SQL(f"sqlite:///{(BASE_DIR / 'arqui.db').as_posix()}")
