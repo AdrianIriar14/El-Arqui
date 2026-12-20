@@ -10,6 +10,8 @@ const estado = document.getElementById('estado');
 const detalle = document.getElementById('detalle');
 const detalleCuerpo = document.getElementById('detalleCuerpo');
 
+const TEXTO_INICIAL = textoDropZone.textContent;
+
 let imagen = null;
 
 const numero = (valor) => valor.toLocaleString('es-BO', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -20,13 +22,24 @@ function mostrarEstado(texto, tipo) {
     estado.className = 'arqui-status' + (tipo ? ' ' + tipo : '');
 }
 
+function quitarImagen() {
+    imagen = null;
+    fileInput.value = '';
+    if (vistaPrevia.src) URL.revokeObjectURL(vistaPrevia.src);
+    vistaPrevia.removeAttribute('src');
+    vistaPrevia.hidden = true;
+    textoDropZone.textContent = TEXTO_INICIAL;
+}
+
 function seleccionarImagen(archivo) {
     if (!archivo) return;
     if (!FORMATOS_PERMITIDOS.includes(archivo.type)) {
+        quitarImagen();
         mostrarEstado('Formato no soportado. Usa una imagen JPG, PNG o WEBP.', 'error');
         return;
     }
     if (archivo.size > TAMANO_MAXIMO_MB * 1024 * 1024) {
+        quitarImagen();
         mostrarEstado(`La imagen supera el máximo de ${TAMANO_MAXIMO_MB} MB.`, 'error');
         return;
     }
