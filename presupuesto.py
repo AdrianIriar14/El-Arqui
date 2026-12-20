@@ -63,7 +63,7 @@ def calcular_presupuesto(catalogo, area_m2, cantidades):
     detalle = []
 
     for item in catalogo:
-        cantidad = cantidades.get(item["id"], 0)
+        cantidad = round(cantidades.get(item["id"], 0), 2)
         clave = CATEGORIAS.get(item["categoria"])
         if cantidad <= 0 or clave is None:
             continue
@@ -74,7 +74,7 @@ def calcular_presupuesto(catalogo, area_m2, cantidades):
             "categoria": item["categoria"],
             "nombre": item["nombre"],
             "unidad": item["unidad"],
-            "cantidad": round(cantidad, 2),
+            "cantidad": cantidad,
             "precio_unitario": precio,
             "subtotal": subtotal,
         })

@@ -61,6 +61,12 @@ def test_rechaza_presupuesto_sin_items_del_catalogo():
         calcular_presupuesto(CATALOGO, 90, {999: 5})
 
 
+def test_subtotal_coincide_con_la_cantidad_mostrada():
+    item = calcular_presupuesto(CATALOGO, 90, {1: 10.126})["detalle"][0]
+    assert item["cantidad"] == 10.13
+    assert item["subtotal"] == round(10.13 * 66.5, 2)
+
+
 @pytest.mark.parametrize("area, semanas", [(1, 1), (15, 1), (16, 2), (150, 10)])
 def test_tiempo_es_una_semana_cada_15_m2(area, semanas):
     assert calcular_presupuesto(CATALOGO, area, {1: 1})["tiempo"] == semanas
