@@ -13,6 +13,7 @@ const detalleCuerpo = document.getElementById('detalleCuerpo');
 const TEXTO_INICIAL = textoDropZone.textContent;
 
 let imagen = null;
+let analizando = false;
 
 const numero = (valor) => valor.toLocaleString('es-BO', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const bolivianos = (valor) => 'Bs. ' + numero(valor);
@@ -22,7 +23,27 @@ function mostrarEstado(texto, tipo) {
     estado.className = 'arqui-status' + (tipo ? ' ' + tipo : '');
 }
 
+function limpiarResultado() {
+    document.getElementById('materiales').textContent = 'Bs. --,--';
+    document.getElementById('manoObra').textContent = 'Bs. --,--';
+    document.getElementById('acabados').textContent = 'Bs. --,--';
+    document.getElementById('total').textContent = 'Bs. --,--';
+    document.getElementById('area').textContent = '-- m²';
+    document.getElementById('tiempo').textContent = '-- Semanas';
+    detalleCuerpo.replaceChildren();
+    detalle.hidden = true;
+}
+
+function bloquear(activo) {
+    analizando = activo;
+    boton.disabled = activo;
+    fileInput.disabled = activo;
+    dropZone.classList.toggle('bloqueada', activo);
+    boton.textContent = activo ? 'Analizando...' : '¡Analizar Presupuesto!';
+}
+
 function quitarImagen() {
+    limpiarResultado();
     imagen = null;
     fileInput.value = '';
     if (vistaPrevia.src) URL.revokeObjectURL(vistaPrevia.src);
@@ -32,7 +53,7 @@ function quitarImagen() {
 }
 
 function seleccionarImagen(archivo) {
-    if (!archivo) return;
+    if (!archivo || analizando) return;
     if (!FORMATOS_PERMITIDOS.includes(archivo.type)) {
         quitarImagen();
         mostrarEstado('Formato no soportado. Usa una imagen JPG, PNG o WEBP.', 'error');
@@ -43,6 +64,7 @@ function seleccionarImagen(archivo) {
         mostrarEstado(`La imagen supera el máximo de ${TAMANO_MAXIMO_MB} MB.`, 'error');
         return;
     }
+    limpiarResultado();
     imagen = archivo;
     if (vistaPrevia.src) URL.revokeObjectURL(vistaPrevia.src);
     vistaPrevia.src = URL.createObjectURL(archivo);
@@ -85,8 +107,8 @@ async function analizar() {
         return;
     }
 
-    boton.disabled = true;
-    boton.textContent = 'Analizando...';
+    bloquear(true);
+    limpiarResultado();
     mostrarEstado('Analizando plano con IA... ⏳');
 
     const formData = new FormData();
@@ -105,8 +127,7 @@ async function analizar() {
         const mensaje = error instanceof TypeError ? 'No se pudo conectar con el servidor.' : error.message;
         mostrarEstado(mensaje, 'error');
     } finally {
-        boton.disabled = false;
-        boton.textContent = '¡Analizar Presupuesto!';
+        bloquear(false);
     }
 }
 
@@ -115,7 +136,7 @@ boton.addEventListener('click', analizar);
 
 ['dragenter', 'dragover'].forEach((evento) => dropZone.addEventListener(evento, (e) => {
     e.preventDefault();
-    dropZone.classList.add('arrastrando');
+    if (!analizando) dropZone.classList.add('arrastrando');
 }));
 ['dragleave', 'drop'].forEach((evento) => dropZone.addEventListener(evento, (e) => {
     e.preventDefault();
