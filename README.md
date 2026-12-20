@@ -26,9 +26,11 @@ presupuesto.py         Lógica de cálculo del presupuesto
 arqui.db               Base de datos SQLite con los precios
 db/schema.sql          Estructura de la tabla
 db/datos.sql           Ítems y precios
-templates/index.html   Página principal
-static/css/styles.css  Estilos
-static/js/app.js       Lógica del cliente
+frontend/              Todo lo que ve el usuario
+  templates/index.html   Página principal
+  static/css/styles.css  Estilos
+  static/js/app.js       Lógica del cliente
+  static/img/logo.svg    Logotipo e icono
 scripts/               Utilidades (crear la base de datos, verificar la clave)
 tests/                 Pruebas automáticas
 ```

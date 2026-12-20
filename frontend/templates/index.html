@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="El Arqui estima el presupuesto y el plazo de una obra a partir de la imagen de un plano o una fachada.">
+    <title>El Arqui · Presupuestos de obra con IA</title>
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='img/logo.svg') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body>
+    <header class="barra">
+        <div class="contenedor barra-contenido">
+            <a class="marca" href="#inicio">
+                <img src="{{ url_for('static', filename='img/logo.svg') }}" alt="" width="32" height="32">
+                <span>El Arqui</span>
+            </a>
+            <nav class="navegacion" aria-label="Principal">
+                <a href="#presupuesto">Presupuesto</a>
+                <a href="#como-funciona">Cómo funciona</a>
+            </nav>
+        </div>
+    </header>
+
+    <main id="inicio">
+        <section class="portada">
+            <div class="contenedor">
+                <p class="etiqueta">Estimación de obra asistida por IA</p>
+                <h1>Del plano al presupuesto en segundos</h1>
+                <p class="bajada">Sube la imagen de un plano o una fachada. El Arqui estima las cantidades de obra y calcula el costo con precios del catálogo local, en bolivianos.</p>
+            </div>
+        </section>
+
+        <section class="contenedor panel" id="presupuesto">
+            <div class="tarjeta carga">
+                <h2>1. Sube tu plano o fachada</h2>
+                <label class="drop-zone" id="dropZone" for="fileInput">
+                    <img id="vistaPrevia" class="vista-previa" alt="Vista previa del plano" hidden>
+                    <svg class="icono-carga" id="iconoCarga" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M12 16V5m0 0L7.5 9.5M12 5l4.5 4.5M5 16v2a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    <span id="textoDropZone">Haz clic o arrastra aquí la imagen</span>
+                    <small>JPG, PNG o WEBP · máximo 10 MB</small>
+                    <input type="file" id="fileInput" accept="image/jpeg,image/png,image/webp" hidden>
+                </label>
+                <div class="estado" id="estado" role="status" aria-live="polite">Esperando una imagen.</div>
+                <button class="boton" id="btnAnalizar" type="button">Analizar presupuesto</button>
+                <p class="nota">La imagen se envía a Gemini solo para el análisis; no se guarda en el servidor.</p>
+            </div>
+
+            <div class="tarjeta resultados" aria-live="polite">
+                <div class="resultados-cabecera">
+                    <h2>2. Presupuesto estimado</h2>
+                    <button class="boton-secundario" id="btnImprimir" type="button" hidden>Imprimir</button>
+                </div>
+
+                <div class="total-caja">
+                    <span>Costo total estimado</span>
+                    <strong id="total">Bs. --,--</strong>
+                </div>
+
+                <div class="indicadores">
+                    <div><span>Superficie estimada</span><strong id="area">-- m²</strong></div>
+                    <div><span>Plazo de obra</span><strong id="tiempo">-- Semanas</strong></div>
+                </div>
+
+                <ul class="categorias">
+                    <li>
+                        <div class="categoria-linea"><span>Materiales</span><strong id="materiales">Bs. --,--</strong></div>
+                        <div class="barra-progreso"><i id="barraMateriales" class="c-materiales"></i></div>
+                    </li>
+                    <li>
+                        <div class="categoria-linea"><span>Mano de obra</span><strong id="manoObra">Bs. --,--</strong></div>
+                        <div class="barra-progreso"><i id="barraManoObra" class="c-mano-obra"></i></div>
+                    </li>
+                    <li>
+                        <div class="categoria-linea"><span>Acabados</span><strong id="acabados">Bs. --,--</strong></div>
+                        <div class="barra-progreso"><i id="barraAcabados" class="c-acabados"></i></div>
+                    </li>
+                </ul>
+
+                <details id="detalle" hidden>
+                    <summary>Ver detalle por ítem</summary>
+                    <div class="tabla-scroll">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Ítem</th>
+                                    <th>Cantidad</th>
+                                    <th>Precio unitario</th>
+                                    <th>Subtotal</th>
+                                </tr>
+                            </thead>
+                            <tbody id="detalleCuerpo"></tbody>
+                        </table>
+                    </div>
+                </details>
+                <p class="nota">Estimación referencial. Las cantidades las estima la IA; los precios provienen del catálogo local.</p>
+            </div>
+        </section>
+
+        <section class="contenedor seccion" id="como-funciona">
+            <h2>Cómo funciona</h2>
+            <ol class="pasos">
+                <li>
+                    <span class="paso-numero">1</span>
+                    <h3>Subes la imagen</h3>
+                    <p>Un plano o una fachada en JPG, PNG o WEBP.</p>
+                </li>
+                <li>
+                    <span class="paso-numero">2</span>
+                    <h3>La IA estima cantidades</h3>
+                    <p>Gemini calcula la superficie y cuánto se necesita de cada ítem del catálogo.</p>
+                </li>
+                <li>
+                    <span class="paso-numero">3</span>
+                    <h3>El Arqui calcula el costo</h3>
+                    <p>Multiplica cada cantidad por su precio unitario y estima una semana de obra por cada 15 m².</p>
+                </li>
+            </ol>
+        </section>
+    </main>
+
+    <footer class="pie">
+        <div class="contenedor">
+            <span>El Arqui · Proyecto final de CS50x</span>
+            <span>Los resultados son referenciales y no reemplazan un cómputo profesional.</span>
+        </div>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

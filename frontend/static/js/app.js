@@ -9,6 +9,13 @@ const boton = document.getElementById('btnAnalizar');
 const estado = document.getElementById('estado');
 const detalle = document.getElementById('detalle');
 const detalleCuerpo = document.getElementById('detalleCuerpo');
+const iconoCarga = document.getElementById('iconoCarga');
+const botonImprimir = document.getElementById('btnImprimir');
+const barras = {
+    materiales: document.getElementById('barraMateriales'),
+    mano_obra: document.getElementById('barraManoObra'),
+    acabados: document.getElementById('barraAcabados'),
+};
 
 const TEXTO_INICIAL = textoDropZone.textContent;
 
@@ -19,8 +26,8 @@ const numero = (valor) => valor.toLocaleString('es-BO', { minimumFractionDigits:
 const bolivianos = (valor) => 'Bs. ' + numero(valor);
 
 function mostrarEstado(texto, tipo) {
-    estado.textContent = 'Estado: ' + texto;
-    estado.className = 'arqui-status' + (tipo ? ' ' + tipo : '');
+    estado.textContent = texto;
+    estado.className = 'estado' + (tipo ? ' ' + tipo : '');
 }
 
 function limpiarResultado() {
@@ -30,8 +37,11 @@ function limpiarResultado() {
     document.getElementById('total').textContent = 'Bs. --,--';
     document.getElementById('area').textContent = '-- m²';
     document.getElementById('tiempo').textContent = '-- Semanas';
+    for (const barra of Object.values(barras)) barra.style.width = '0';
     detalleCuerpo.replaceChildren();
     detalle.hidden = true;
+    detalle.open = false;
+    botonImprimir.hidden = true;
 }
 
 function bloquear(activo) {
@@ -39,7 +49,7 @@ function bloquear(activo) {
     boton.disabled = activo;
     fileInput.disabled = activo;
     dropZone.classList.toggle('bloqueada', activo);
-    boton.textContent = activo ? 'Analizando...' : '¡Analizar Presupuesto!';
+    boton.textContent = activo ? 'Analizando…' : 'Analizar presupuesto';
 }
 
 function quitarImagen() {
@@ -49,6 +59,7 @@ function quitarImagen() {
     if (vistaPrevia.src) URL.revokeObjectURL(vistaPrevia.src);
     vistaPrevia.removeAttribute('src');
     vistaPrevia.hidden = true;
+    iconoCarga.removeAttribute('hidden');
     textoDropZone.textContent = TEXTO_INICIAL;
 }
 
@@ -69,8 +80,9 @@ function seleccionarImagen(archivo) {
     if (vistaPrevia.src) URL.revokeObjectURL(vistaPrevia.src);
     vistaPrevia.src = URL.createObjectURL(archivo);
     vistaPrevia.hidden = false;
+    iconoCarga.setAttribute('hidden', '');
     textoDropZone.textContent = 'Haz clic o arrastra otra imagen para cambiarla';
-    mostrarEstado('Imagen seleccionada: ' + archivo.name + ' ✅');
+    mostrarEstado('Imagen seleccionada: ' + archivo.name);
 }
 
 function mostrarResultado(datos) {
@@ -80,6 +92,10 @@ function mostrarResultado(datos) {
     document.getElementById('total').textContent = bolivianos(datos.total);
     document.getElementById('area').textContent = numero(datos.area_m2) + ' m²';
     document.getElementById('tiempo').textContent = datos.tiempo + (datos.tiempo === 1 ? ' Semana' : ' Semanas');
+
+    for (const [clave, barra] of Object.entries(barras)) {
+        barra.style.width = datos.total > 0 ? (datos[clave] / datos.total) * 100 + '%' : '0';
+    }
 
     detalleCuerpo.replaceChildren();
     let categoriaActual = null;
@@ -99,6 +115,7 @@ function mostrarResultado(datos) {
         fila.insertCell().textContent = bolivianos(item.subtotal);
     }
     detalle.hidden = false;
+    botonImprimir.hidden = false;
 }
 
 async function analizar() {
@@ -109,7 +126,7 @@ async function analizar() {
 
     bloquear(true);
     limpiarResultado();
-    mostrarEstado('Analizando plano con IA... ⏳');
+    mostrarEstado('Analizando la imagen con IA…');
 
     const formData = new FormData();
     formData.append('file', imagen);
@@ -121,7 +138,7 @@ async function analizar() {
             throw new Error((datos && datos.error) || 'El servidor respondió con un error inesperado.');
         }
         mostrarResultado(datos);
-        mostrarEstado('¡Análisis completado!', 'exito');
+        mostrarEstado('Análisis completado.', 'exito');
     } catch (error) {
         console.error(error);
         const mensaje = error instanceof TypeError ? 'No se pudo conectar con el servidor.' : error.message;
@@ -133,6 +150,10 @@ async function analizar() {
 
 fileInput.addEventListener('change', () => seleccionarImagen(fileInput.files[0]));
 boton.addEventListener('click', analizar);
+botonImprimir.addEventListener('click', () => {
+    detalle.open = true;
+    window.print();
+});
 
 ['dragenter', 'dragover'].forEach((evento) => dropZone.addEventListener(evento, (e) => {
     e.preventDefault();
