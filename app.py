@@ -46,7 +46,8 @@ ESQUEMA_RESPUESTA = {
 logging.basicConfig(level=logging.INFO)
 
 app = Flask(__name__)
-app.config["MAX_CONTENT_LENGTH"] = TAMANO_MAXIMO_MB * 1024 * 1024
+# Margen de 1 MB para las cabeceras del formulario; el tamaño de la imagen se valida aparte.
+app.config["MAX_CONTENT_LENGTH"] = (TAMANO_MAXIMO_MB + 1) * 1024 * 1024
 db = SQL(f"sqlite:///{(BASE_DIR / 'arqui.db').as_posix()}")
 
 _cliente = None
@@ -99,7 +100,7 @@ def consultar_ia(prompt, imagen, formato):
 
 
 @app.errorhandler(RequestEntityTooLarge)
-def imagen_muy_grande(_):
+def imagen_muy_grande(_=None):
     return error(f"La imagen supera el máximo de {TAMANO_MAXIMO_MB} MB.", 413)
 
 
@@ -119,6 +120,8 @@ def analizar_presupuesto():
     imagen = archivo.read()
     if not imagen:
         return error("La imagen está vacía.", 400)
+    if len(imagen) > TAMANO_MAXIMO_MB * 1024 * 1024:
+        return imagen_muy_grande()
 
     if not os.getenv("GEMINI_API_KEY"):
         app.logger.error("Falta la variable GEMINI_API_KEY")

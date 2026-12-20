@@ -70,8 +70,15 @@ def test_formato_no_soportado(cliente, monkeypatch):
 
 def test_imagen_demasiado_grande(cliente, monkeypatch):
     simular_ia(monkeypatch, "{}")
-    grande = b"x" * (modulo.TAMANO_MAXIMO_MB * 1024 * 1024 + 1)
-    assert enviar(cliente, contenido=grande).status_code == 413
+    limite = modulo.TAMANO_MAXIMO_MB * 1024 * 1024
+    assert enviar(cliente, contenido=b"x" * (limite + 1)).status_code == 413
+    assert enviar(cliente, contenido=b"x" * (limite * 2)).status_code == 413
+
+
+def test_imagen_en_el_limite_se_acepta(cliente, monkeypatch):
+    simular_ia(monkeypatch, json.dumps({"area_m2": 30, "items": [{"id": 1, "cantidad": 1}]}))
+    limite = modulo.TAMANO_MAXIMO_MB * 1024 * 1024
+    assert enviar(cliente, contenido=b"x" * limite).status_code == 200
 
 
 def test_sin_clave_configurada(cliente, monkeypatch):
