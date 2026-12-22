@@ -1,0 +1,27 @@
+codigo,nombre,unidad,metrica,factor,condicion,fuente
+P01-EXCAVACION,Excavación manual de cimientos,m3,longitud_cimientos,0.30,,APU Insucons Excavación manual; zanja de 0.50 x 0.60 m
+P02-RELLENO,Relleno y compactado bajo contrapiso,m3,area_planta,0.15,,Estimado: capa de 15 cm
+P03-ESTRUCTURA,Estructura de hormigón armado: zapatas columnas y vigas,m3,area_construida,0.12,,Estimado: 0.12 m3 por m2 y 100 kg de acero por m3 (cuantías típicas 60-230 kg/m3)
+P04-IMPERMEABILIZACION,Impermeabilización de sobrecimientos,m,longitud_cimientos,1,,Estimado
+P05-MURO-6H,Muro de ladrillo de 6 huecos,m2,area_muros,1,tipo_muro=ladrillo_6h,APU Insucons Muro de ladrillo cerámico de 6H
+P06-MURO-ADOBITO,Muro de ladrillo adobito,m2,area_muros,1,tipo_muro=adobito,Estimado: 60 piezas por m2
+P07-CONTRAPISO,Contrapiso de hormigón pobre,m2,area_planta,1,,APU Insucons Contrapiso e=10 cm (ripio en lugar de piedra)
+P08-ENTREPISO,Losa de entrepiso de hormigón armado,m2,area_entrepisos,1,,APU OneEstimate Losa de hormigón armado e=15 cm
+P09-CUBIERTA-TEJA,Cubierta de teja sobre estructura de madera,m2,area_cubierta,1,tipo_cubierta=teja,APU Insucons Cubierta de teja sobre cerchas de madera
+P10-CUBIERTA-CALAMINA,Cubierta de calamina sobre estructura de madera,m2,area_cubierta,1,tipo_cubierta=calamina,APU Insucons Cubierta de calamina N28
+P11-CUBIERTA-LOSA,Losa de cubierta de hormigón armado impermeabilizada,m2,area_cubierta,1,tipo_cubierta=losa,APU OneEstimate Losa de hormigón armado e=15 cm
+P12-REVOQUE-EXT,Revoque exterior de cemento,m2,area_revoque_ext,1,,APU Insucons Revoque exterior
+P13-REVOQUE-INT,Revoque interior de cemento,m2,area_revoque_int,1,,APU Insucons Revoque fino interior
+P14-ENLUCIDO,Enlucido de yeso en interiores,m2,area_revoque_int,1,,Estimado: 10 kg de yeso por m2
+P15-CIELO-FALSO,Cielo falso de PVC,m2,area_construida,1,,Estimado con placa Decorax de 1.25 m2
+P16-PISO,Piso cerámico,m2,area_construida,1,,APU Insucons Piso cerámico
+P17-PINTURA-INT,Pintura látex interior en dos manos,m2,area_revoque_int,1,,Estimado: 0.06 galones por m2 y 25 m2 por día
+P18-PINTURA-EXT,Pintura látex exterior,m2,area_revoque_ext,1,,Estimado: 0.07 galones por m2 y 20 m2 por día
+P19-VENTANAS,Ventanas de aluminio con vidrio,m2,area_ventanas,1,,Precio de ventana instalada
+P20-PUERTA-EXT,Puertas exteriores de madera,pza,puertas_exteriores,1,,Estimado
+P21-PUERTA-INT,Puertas interiores,pza,puertas_interiores,1,,Estimado
+P22-INST-SANITARIA,Instalación sanitaria y de agua potable,punto,puntos_sanitarios,1,,Estimado: 2 m de desagüe y 4 m de agua por punto
+P23-ARTEFACTOS-BANO,Artefactos de baño,juego,banos,1,,Precio de AG Importaciones
+P24-LAVAPLATOS,Lavaplatos de cocina,pza,cocinas,1,,Precio de AG Importaciones
+P25-TANQUE,Tanque de agua elevado con conexión,pza,viviendas,1,,Estimado
+P26-INST-ELECTRICA,Instalación eléctrica,punto,puntos_electricos,1,,Estimado: 8 m de cable por punto; APU Insucons Punto de tomacorriente

@@ -1,11 +1,12 @@
-"""Lógica de cálculo del presupuesto (sin Flask ni IA)."""
-import json
+"""Cálculo del presupuesto: partidas × rendimientos × precios (sin Flask ni IA)."""
 import math
 
-M2_POR_SEMANA = 15
+from metrado import RespuestaIAInvalida  # noqa: F401  (se reexporta para app.py)
+
 CATEGORIAS = {
     "Material Base": "materiales",
     "Mano de Obra": "mano_obra",
+    "Equipo": "equipo",
     "Acabado": "acabados",
     "Instalaciones": "instalaciones",
 }
@@ -15,53 +16,11 @@ INDIRECTOS = (
     ("utilidad_pct", "Utilidad"),
     ("impuestos_pct", "Impuestos (IT)"),
 )
+NIVELES_CONFIANZA = ("alta", "media", "baja")
 
 
-class RespuestaIAInvalida(ValueError):
-    """La IA devolvió algo que no se puede convertir en un presupuesto."""
-
-
-def _numero(valor):
-    """Convierte a float; devuelve None si no es un número finito."""
-    if isinstance(valor, bool):
-        return None
-    try:
-        numero = float(valor)
-    except (TypeError, ValueError):
-        return None
-    return numero if math.isfinite(numero) else None
-
-
-def interpretar_respuesta(texto):
-    """Convierte el texto de la IA en (area_m2, {id_item: cantidad})."""
-    texto = (texto or "").strip()
-    if texto.startswith("```"):
-        texto = texto.strip("`").strip()
-        if texto.lower().startswith("json"):
-            texto = texto[4:]
-    try:
-        datos = json.loads(texto)
-    except json.JSONDecodeError as error:
-        raise RespuestaIAInvalida("La IA no devolvió un JSON válido") from error
-
-    if not isinstance(datos, dict) or not isinstance(datos.get("items"), list):
-        raise RespuestaIAInvalida("La respuesta de la IA no tiene el formato esperado")
-
-    area = _numero(datos.get("area_m2"))
-    if area is None or area <= 0:
-        raise RespuestaIAInvalida("La IA no pudo estimar los metros cuadrados")
-
-    cantidades = {}
-    for item in datos["items"]:
-        if not isinstance(item, dict):
-            continue
-        item_id = _numero(item.get("id"))
-        cantidad = _numero(item.get("cantidad"))
-        if item_id is None or not item_id.is_integer() or cantidad is None or cantidad <= 0:
-            continue
-        cantidades[int(item_id)] = cantidades.get(int(item_id), 0) + cantidad
-
-    return area, cantidades
+def _pct(parametros, clave):
+    return float(parametros.get(clave) or 0) / 100
 
 
 def precio_ajustado(item, paralelo):
@@ -74,43 +33,115 @@ def precio_ajustado(item, paralelo):
     return round(precio * (1 + sensibilidad * (paralelo / referencia - 1)), 2)
 
 
-def calcular_presupuesto(catalogo, area_m2, cantidades, tipo_cambio=None, parametros=None):
-    """Cruza las cantidades de la IA con los precios del catálogo.
+def aplica(partida, medidas):
+    """Una partida con condición "campo=valor" solo se usa si la medida coincide."""
+    condicion = (partida.get("condicion") or "").strip()
+    if not condicion:
+        return True
+    campo, _, valor = condicion.partition("=")
+    return str(medidas.get(campo.strip())) == valor.strip()
 
-    tipo_cambio: diccionario con "paralelo" (Bs por USD); sin él no se ajustan precios.
-    parametros: porcentajes de costos indirectos por clave (ver INDIRECTOS).
+
+def calcular_presupuesto(insumos, partidas, metricas, medidas, tipo_cambio=None, parametros=None):
+    """Calcula cantidades y costos de cada partida aplicable.
+
+    insumos: filas del catálogo (codigo, categoria, nombre, unidad, precio_unitario, ...).
+    partidas: [{codigo, nombre, unidad, metrica, factor, condicion, fuente,
+                componentes: [{insumo, cantidad}]}]; cantidad = consumo por unidad de partida.
+    metricas: salida de metrado.calcular_metricas.
+    tipo_cambio: {"paralelo": Bs por USD, ...}; sin él no se ajustan precios.
+    parametros: valores de db/parametros.csv.
     """
     paralelo = (tipo_cambio or {}).get("paralelo")
     parametros = parametros or {}
+    por_codigo = {insumo["codigo"]: insumo for insumo in insumos}
+    precios = {codigo: precio_ajustado(insumo, paralelo) for codigo, insumo in por_codigo.items()}
+    cargas, iva, herramientas = (_pct(parametros, clave) for clave in ("cargas_sociales_pct", "iva_mano_obra_pct", "herramientas_pct"))
+    factor_mano_obra = (1 + cargas) * (1 + iva) * (1 + herramientas)
+
+    consumos = {}
+    detalle_partidas = []
+    for partida in partidas:
+        if not aplica(partida, medidas):
+            continue
+        cantidad = round(float(metricas.get(partida["metrica"], 0)) * float(partida["factor"]), 2)
+        if cantidad <= 0:
+            continue
+        costo = 0.0
+        for componente in partida["componentes"]:
+            insumo = por_codigo.get(componente["insumo"])
+            if insumo is None:
+                continue
+            consumo = cantidad * float(componente["cantidad"])
+            consumos[insumo["codigo"]] = consumos.get(insumo["codigo"], 0) + consumo
+            factor = factor_mano_obra if insumo["categoria"] == "Mano de Obra" else 1
+            costo += consumo * precios[insumo["codigo"]] * factor
+        detalle_partidas.append({
+            "codigo": partida["codigo"],
+            "nombre": partida["nombre"],
+            "unidad": partida["unidad"],
+            "cantidad": cantidad,
+            "precio_unitario": round(costo / cantidad, 2),
+            "subtotal": round(costo, 2),
+            "fuente": partida.get("fuente"),
+        })
+    if not detalle_partidas:
+        raise RespuestaIAInvalida("No se pudo calcular ninguna partida con las medidas detectadas")
+
     totales = {clave: 0.0 for clave in CATEGORIAS.values()}
     detalle = []
-
-    for item in catalogo:
-        cantidad = round(cantidades.get(item["id"], 0), 2)
-        clave = CATEGORIAS.get(item["categoria"])
+    jornales = 0.0
+    por_confianza = {nivel: 0.0 for nivel in NIVELES_CONFIANZA}
+    baja = []
+    for insumo in insumos:
+        cantidad = round(consumos.get(insumo["codigo"], 0), 2)
+        clave = CATEGORIAS.get(insumo["categoria"])
         if cantidad <= 0 or clave is None:
             continue
-        precio = precio_ajustado(item, paralelo)
+        precio = precios[insumo["codigo"]]
         subtotal = round(cantidad * precio, 2)
         totales[clave] += subtotal
+        confianza = insumo.get("confianza") if insumo.get("confianza") in NIVELES_CONFIANZA else "baja"
+        por_confianza[confianza] += subtotal
+        if confianza == "baja":
+            baja.append((subtotal, insumo["nombre"]))
+        if insumo["categoria"] == "Mano de Obra":
+            jornales += cantidad
         detalle.append({
-            "categoria": item["categoria"],
-            "nombre": item["nombre"],
-            "unidad": item["unidad"],
+            "codigo": insumo["codigo"],
+            "categoria": insumo["categoria"],
+            "nombre": insumo["nombre"],
+            "unidad": insumo["unidad"],
             "cantidad": cantidad,
             "precio_unitario": precio,
-            "precio_base": float(item["precio_unitario"]),
-            "fuente": item.get("fuente"),
-            "fecha_precio": item.get("fecha_precio"),
+            "precio_base": float(insumo["precio_unitario"]),
+            "fuente": insumo.get("fuente"),
+            "fecha_precio": insumo.get("fecha_precio"),
+            "confianza": confianza,
             "subtotal": subtotal,
         })
 
-    if not detalle:
-        raise RespuestaIAInvalida("La IA no identificó ningún ítem del catálogo en la imagen")
+    # Cargas de la mano de obra según la estructura de los APU en Bolivia.
+    mano_obra = round(totales["mano_obra"], 2)
+    monto_cargas = round(mano_obra * cargas, 2)
+    monto_iva = round((mano_obra + monto_cargas) * iva, 2)
+    monto_herramientas = round((mano_obra + monto_cargas + monto_iva) * herramientas, 2)
+    for categoria, nombre, porcentaje, monto in (
+        ("Mano de Obra", "Cargas sociales", cargas, monto_cargas),
+        ("Mano de Obra", "IVA de la mano de obra", iva, monto_iva),
+        ("Equipo", "Herramientas menores", herramientas, monto_herramientas),
+    ):
+        if monto <= 0:
+            continue
+        totales[CATEGORIAS[categoria]] += monto
+        detalle.append({
+            "codigo": None, "categoria": categoria, "nombre": f"{nombre} ({porcentaje * 100:g} %)",
+            "unidad": "Global", "cantidad": 1, "precio_unitario": monto, "precio_base": monto,
+            "fuente": "db/parametros.csv", "fecha_precio": None, "confianza": None, "subtotal": monto,
+        })
 
     totales = {clave: round(valor, 2) for clave, valor in totales.items()}
     costo_directo = round(sum(totales.values()), 2)
-
     total = costo_directo
     indirectos = []
     for clave, nombre in INDIRECTOS:
@@ -121,7 +152,10 @@ def calcular_presupuesto(catalogo, area_m2, cantidades, tipo_cambio=None, parame
         total = round(total + monto, 2)
         indirectos.append({"nombre": nombre, "porcentaje": porcentaje, "monto": monto})
 
-    area_m2 = round(area_m2, 2)
+    area_m2 = round(float(metricas["area_construida"]), 2)
+    cuadrilla = float(parametros.get("cuadrilla_trabajadores") or 5) * float(parametros.get("dias_por_semana") or 6)
+    costo_m2_usd = round(total / area_m2 / paralelo, 2) if paralelo else None
+    valorado = sum(por_confianza.values()) or 1
     fechas = [item["fecha_precio"] for item in detalle if item["fecha_precio"]]
     return {
         **totales,
@@ -131,10 +165,27 @@ def calcular_presupuesto(catalogo, area_m2, cantidades, tipo_cambio=None, parame
         "total": total,
         "total_usd": round(total / paralelo, 2) if paralelo else None,
         "costo_m2": round(total / area_m2, 2),
-        "costo_m2_usd": round(total / area_m2 / paralelo, 2) if paralelo else None,
+        "costo_m2_usd": costo_m2_usd,
         "tipo_cambio": tipo_cambio,
         "precios_desde": min(fechas) if fechas else None,
         "area_m2": area_m2,
-        "tiempo": max(1, math.ceil(area_m2 / M2_POR_SEMANA)),
+        "jornales": round(jornales, 1),
+        "tiempo": max(1, math.ceil(jornales / cuadrilla)),
+        "confianza": {
+            **{nivel: round(monto / valorado * 100, 1) for nivel, monto in por_confianza.items()},
+            "principales_sin_verificar": [nombre for _, nombre in sorted(baja, reverse=True)[:5]],
+        },
+        "mercado": referencia_mercado(costo_m2_usd, parametros),
+        "partidas": detalle_partidas,
         "detalle": detalle,
     }
+
+
+def referencia_mercado(costo_m2_usd, parametros):
+    """Compara el costo por m² con el rango de referencia de db/parametros.csv."""
+    minimo = float(parametros.get("mercado_usd_m2_min") or 0)
+    maximo = float(parametros.get("mercado_usd_m2_max") or 0)
+    if not costo_m2_usd or not 0 < minimo <= maximo:
+        return None
+    estado = "debajo" if costo_m2_usd < minimo else "encima" if costo_m2_usd > maximo else "dentro"
+    return {"minimo_usd_m2": minimo, "maximo_usd_m2": maximo, "estado": estado}

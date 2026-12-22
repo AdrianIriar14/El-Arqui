@@ -1,4 +1,4 @@
-"""Aplica db/precios.csv y db/parametros.csv a arqui.db (la crea si no existe)."""
+"""Aplica los CSV de db/ (precios, cotizaciones, partidas, rendimientos y parámetros) a arqui.db."""
 import os
 import sys
 from pathlib import Path
@@ -32,5 +32,6 @@ except catalogo.CatalogoInvalido as problema:
 
 print(
     f"{ruta_db.name}: {resumen['total']} ítems en el CSV, {resumen['nuevos']} nuevos, "
-    f"{resumen['actualizados']} con precio actualizado, {resumen['desactivados']} desactivados."
+    f"{resumen['actualizados']} con precio actualizado, {resumen['desactivados']} desactivados; "
+    f"{resumen['partidas']} partidas y {resumen['cotizaciones']} cotizaciones."
 )

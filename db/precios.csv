@@ -1,34 +1,41 @@
-codigo,categoria,nombre,unidad,precio_bs,sensibilidad_dolar,fuente,fecha_precio,tipo_cambio
-MAT-CEMENTO,Material Base,Cemento IP-30,Bolsa 50kg,82.00,0.5,GOBOX Santa Cruz,2026-12-20,
-MAT-LADRILLO-6H,Material Base,Ladrillo 6 huecos 18x25,Unidad,1.70,0.3,GOBOX Santa Cruz,2026-12-20,
-MAT-LADRILLO-ADOBITO,Material Base,Ladrillo adobito de primera,Unidad,1.20,0.3,GOBOX Santa Cruz,2026-12-20,
-MAT-ARENA,Material Base,Arena fina,m3,232.00,0.2,GOBOX Santa Cruz,2026-12-20,
-MAT-RIPIO,Material Base,Ripio,m3,510.00,0.2,GOBOX Santa Cruz,2026-12-20,
-MAT-RELLENO,Material Base,Relleno compactable,m3,176.00,0.2,GOBOX Santa Cruz,2026-12-20,
-MAT-FIERRO-12,Material Base,Fierro corrugado 12 mm,Varilla 12m,112.00,0.9,GOBOX Santa Cruz,2026-12-20,
-MAT-FIERRO-10,Material Base,Fierro corrugado 10 mm,Varilla 12m,70.00,0.9,GOBOX Santa Cruz,2026-12-20,
-MAT-FIERRO-8,Material Base,Fierro corrugado 8 mm,Varilla 12m,51.00,0.9,GOBOX Santa Cruz,2026-12-20,
-MAT-FIERRO-6,Material Base,Fierro corrugado 6 mm,Varilla 12m,34.00,0.9,GOBOX Santa Cruz,2026-12-20,
-MAT-ALAMBRE,Material Base,Alambre de amarre,kg,17.00,0.9,GOBOX Santa Cruz,2026-12-20,
-MAT-CLAVO,Material Base,Clavos,kg,16.00,0.9,GOBOX Santa Cruz,2026-12-20,
-MAT-HORMIGON-H21,Material Base,Hormigón premezclado H21,m3,1220.00,0.5,GOBOX Santa Cruz,2026-12-20,
-MAT-MADERA-ENCOFRADO,Material Base,Madera para encofrado,pie2,4.50,0.2,OneEstimate (rango Santa Cruz 2026),2026-07-15,
-MAT-IMPERMEABILIZANTE,Material Base,Impermeabilizante,Galón,100.00,0.7,Catálogo inicial del proyecto (sin verificar),2026-01-01,
-ACA-PINTURA-EXT,Acabado,Pintura látex exterior,Galón,130.00,0.7,OneEstimate (rango nacional 2026),2026-07-15,
-ACA-PINTURA-INT,Acabado,Pintura látex interior,Galón,102.00,0.7,OneEstimate (rango Santa Cruz 2026),2026-07-15,
-ACA-CERAMICA,Acabado,Cerámica para piso 40x40,m2,107.00,0.6,OneEstimate (rango nacional 2026),2026-07-15,
-ACA-PEGAMENTO,Acabado,Pegamento para cerámica,Bolsa,32.00,0.5,GOBOX Santa Cruz,2026-12-20,
-ACA-YESO,Acabado,Yeso para enlucido,Bolsa 25kg,42.00,0.3,OneEstimate (rango nacional 2026),2026-07-15,
-ACA-VENTANA,Acabado,Ventana de aluminio con vidrio,m2,525.00,0.8,OneEstimate (rango nacional 2026),2026-06-13,
-ACA-PUERTA,Acabado,Puerta de madera maciza,Unidad,1400.00,0.3,OneEstimate (rango nacional 2026),2026-06-13,
-ACA-CALAMINA,Acabado,Calamina prepintada 0.30 mm,m2,39.80,0.9,MICAA Santa Cruz (estimado),2026-12-15,
-ACA-TEJA,Acabado,Teja termoacústica UPVC,m2,110.00,0.8,MICAA Santa Cruz (estimado),2026-12-15,
-INS-PVC-4,Instalaciones,Tubería PVC sanitaria 4 pulgadas,Metro,27.50,0.7,OneEstimate (rango Santa Cruz 2026),2026-07-15,
-INS-PVC-MEDIA,Instalaciones,Tubería PVC agua fría 1/2 pulgada,Metro,11.00,0.7,OneEstimate (rango nacional 2026),2026-07-15,
-INS-CABLE,Instalaciones,Cable eléctrico 2.5 mm2,Metro,8.00,0.9,OneEstimate (rango nacional 2026),2026-07-15,
-MO-ALBANIL,Mano de Obra,Albañil maestro,Día,225.00,0.1,El Deber (jornal Santa Cruz),2026-05-04,
-MO-AYUDANTE,Mano de Obra,Ayudante de albañil,Día,125.00,0.1,Catálogo inicial del proyecto (sin verificar),2026-01-01,
-MO-PLOMERO,Mano de Obra,Plomero,Día,270.00,0.1,Catálogo inicial del proyecto (sin verificar),2026-01-01,
-MO-ELECTRICISTA,Mano de Obra,Electricista,Día,270.00,0.1,Catálogo inicial del proyecto (sin verificar),2026-01-01,
-MO-PINTOR,Mano de Obra,Pintor,Día,180.00,0.1,OneEstimate (rango nacional 2026),2026-07-15,
-MO-MEZCLADORA,Mano de Obra,Alquiler de mezcladora,Día,175.00,0.3,Catálogo inicial del proyecto (sin verificar),2026-01-01,
+codigo,categoria,nombre,unidad,precio_bs,sensibilidad_dolar,fuente,fecha_precio,tipo_cambio,confianza
+MAT-CEMENTO,Material Base,Cemento IP-30,Bolsa 50kg,82.00,0.5,GOBOX Santa Cruz,2026-12-20,,alta
+MAT-LADRILLO-6H,Material Base,Ladrillo 6 huecos 18x25,Unidad,1.70,0.3,GOBOX Santa Cruz,2026-12-20,,alta
+MAT-LADRILLO-ADOBITO,Material Base,Ladrillo adobito de primera,Unidad,1.20,0.3,GOBOX Santa Cruz,2026-12-20,,alta
+MAT-ARENA,Material Base,Arena fina,m3,232.00,0.2,GOBOX Santa Cruz,2026-12-20,,alta
+MAT-RIPIO,Material Base,Ripio,m3,510.00,0.2,GOBOX Santa Cruz,2026-12-20,,alta
+MAT-RELLENO,Material Base,Relleno compactable,m3,176.00,0.2,GOBOX Santa Cruz,2026-12-20,,alta
+MAT-FIERRO-12,Material Base,Fierro corrugado 12 mm,Varilla 12m,112.00,0.9,GOBOX Santa Cruz,2026-12-20,,alta
+MAT-FIERRO-10,Material Base,Fierro corrugado 10 mm,Varilla 12m,70.00,0.9,GOBOX Santa Cruz,2026-12-20,,alta
+MAT-FIERRO-8,Material Base,Fierro corrugado 8 mm,Varilla 12m,51.00,0.9,GOBOX Santa Cruz,2026-12-20,,alta
+MAT-FIERRO-6,Material Base,Fierro corrugado 6 mm,Varilla 12m,34.00,0.9,GOBOX Santa Cruz,2026-12-20,,alta
+MAT-ALAMBRE,Material Base,Alambre de amarre,kg,17.00,0.9,GOBOX Santa Cruz,2026-12-20,,alta
+MAT-CLAVO,Material Base,Clavos,kg,16.00,0.9,GOBOX Santa Cruz,2026-12-20,,alta
+MAT-HORMIGON-H21,Material Base,Hormigón premezclado H21,m3,1220.00,0.5,GOBOX Santa Cruz,2026-12-20,,alta
+MAT-MADERA-ENCOFRADO,Material Base,Madera para encofrado,pie2,4.50,0.2,OneEstimate (rango Santa Cruz 2026),2026-07-15,,media
+MAT-IMPERMEABILIZANTE,Material Base,Impermeabilizante,Galón,100.00,0.7,Catálogo inicial del proyecto (sin verificar),2026-01-01,,baja
+MAT-MADERA-ESTRUCTURAL,Material Base,Madera para estructura de cubierta y cielo falso,pie2,10.00,0.2,OneEstimate (rango nacional 2026),2026-06-13,,baja
+ACA-PINTURA-EXT,Acabado,Pintura látex exterior,Galón,130.00,0.7,OneEstimate (rango nacional 2026),2026-07-15,,baja
+ACA-PINTURA-INT,Acabado,Pintura látex interior,Galón,102.00,0.7,OneEstimate (rango Santa Cruz 2026),2026-07-15,,media
+ACA-CERAMICA,Acabado,Cerámica para piso 40x40,m2,107.00,0.6,OneEstimate (rango nacional 2026),2026-07-15,,baja
+ACA-PEGAMENTO,Acabado,Pegamento para cerámica,Bolsa,32.00,0.5,GOBOX Santa Cruz,2026-12-20,,alta
+ACA-YESO,Acabado,Yeso para enlucido,Bolsa 25kg,42.00,0.3,OneEstimate (rango nacional 2026),2026-07-15,,baja
+ACA-VENTANA,Acabado,Ventana de aluminio con vidrio,m2,525.00,0.8,OneEstimate (rango nacional 2026),2026-06-13,,baja
+ACA-PUERTA,Acabado,Puerta de madera maciza,Unidad,1400.00,0.3,OneEstimate (rango nacional 2026),2026-06-13,,baja
+ACA-CALAMINA,Acabado,Calamina prepintada 0.30 mm,m2,39.80,0.9,MICAA Santa Cruz (estimado),2026-12-15,,media
+ACA-TEJA,Acabado,Teja termoacústica UPVC,m2,110.00,0.8,MICAA Santa Cruz (estimado),2026-12-15,,media
+ACA-PUERTA-INT,Acabado,Puerta interior de madera con marco,Unidad,900.00,0.3,OneEstimate (rango nacional 2026),2026-07-01,,baja
+ACA-CIELO-PVC,Acabado,Cielo falso de PVC machihembrado,m2,16.00,0.8,Decorax Santa Cruz (Bs 20 por placa de 1.25 m2),2026-10-15,,media
+INS-PVC-4,Instalaciones,Tubería PVC sanitaria 4 pulgadas,Metro,27.50,0.7,OneEstimate (rango Santa Cruz 2026),2026-07-15,,media
+INS-PVC-MEDIA,Instalaciones,Tubería PVC agua fría 1/2 pulgada,Metro,11.00,0.7,OneEstimate (rango nacional 2026),2026-07-15,,baja
+INS-CABLE,Instalaciones,Cable eléctrico 2.5 mm2,Metro,8.00,0.9,OneEstimate (rango nacional 2026),2026-07-15,,baja
+INS-JUEGO-BANO,Instalaciones,Juego de baño: inodoro lavamanos y grifo,Juego,1535.00,0.8,AG Importaciones (sucursal Santa Cruz),2026-12-20,,media
+INS-LAVAPLATOS,Instalaciones,Lavaplatos de acero inoxidable,Unidad,269.00,0.8,AG Importaciones (sucursal Santa Cruz),2026-12-20,,media
+INS-ACCESORIO-ELEC,Instalaciones,Accesorios por punto eléctrico: caja placa y tubo,Punto,45.00,0.8,Estimado con APU Insucons (sin verificar),2026-12-21,,baja
+INS-TANQUE,Instalaciones,Tanque de agua de 1000 litros,Unidad,950.00,0.6,Estimado (sin verificar),2026-12-21,,baja
+MO-ALBANIL,Mano de Obra,Albañil maestro,Día,225.00,0.1,El Deber (jornal Santa Cruz),2026-05-04,,media
+MO-AYUDANTE,Mano de Obra,Ayudante de albañil,Día,125.00,0.1,Catálogo inicial del proyecto (sin verificar),2026-01-01,,baja
+MO-PLOMERO,Mano de Obra,Plomero,Día,270.00,0.1,Catálogo inicial del proyecto (sin verificar),2026-01-01,,baja
+MO-ELECTRICISTA,Mano de Obra,Electricista,Día,270.00,0.1,Catálogo inicial del proyecto (sin verificar),2026-01-01,,baja
+MO-PINTOR,Mano de Obra,Pintor,Día,180.00,0.1,OneEstimate (rango nacional 2026),2026-07-15,,baja
+EQ-MEZCLADORA,Equipo,Mezcladora de 1 bolsa (alquiler),Día,175.00,0.3,Catálogo inicial del proyecto (sin verificar),2026-01-01,,baja

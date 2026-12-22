@@ -3,3 +3,15 @@ gastos_generales_pct,10,Gastos generales y administrativos (% del costo directo)
 utilidad_pct,10,Utilidad de la constructora (% del costo directo más gastos generales)
 impuestos_pct,3.09,Impuesto a las Transacciones (% del subtotal con utilidad)
 tipo_cambio_respaldo,11.88,Bs por dólar que se usa solo si nunca se pudo consultar la cotización
+cargas_sociales_pct,55,Cargas sociales sobre la mano de obra (estructura estándar de APU en Bolivia)
+iva_mano_obra_pct,14.94,IVA sobre la mano de obra y sus cargas sociales (estructura estándar de APU en Bolivia)
+herramientas_pct,5,Herramientas menores (% de la mano de obra con cargas)
+cuadrilla_trabajadores,5,Trabajadores en obra al mismo tiempo; define el plazo
+dias_por_semana,6,Días de trabajo por semana
+altura_muros_m,2.6,Altura de muros que se usa si la imagen no la muestra
+factor_cubierta,1.12,m2 de cubierta por m2 de planta (pendiente y aleros)
+m2_por_punto_electrico,3.5,Superficie de vivienda por cada punto eléctrico
+puntos_sanitarios_por_bano,4,Inodoro lavamanos ducha y rejilla
+puntos_sanitarios_por_cocina,2,Lavaplatos y lavandería
+mercado_usd_m2_min,380,Vivienda económica en Santa Cruz: mínimo de referencia (PR Corp Constructora 2025 y Constructora Gareca 2026)
+mercado_usd_m2_max,530,Vivienda económica en Santa Cruz: máximo de referencia (PR Corp Constructora 2025)

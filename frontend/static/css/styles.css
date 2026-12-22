@@ -168,3 +168,38 @@ th:first-child, td:first-child { text-align: left; white-space: normal; }
     .total-caja small { color: var(--texto-suave); }
     details > summary { display: none; }
 }
+
+/* Medidas, confianza y referencia de mercado */
+.c-equipo { background: #b45309; }
+.indicadores small { color: var(--texto-suave); font-size: 0.78rem; }
+.bloque { margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--borde); }
+.bloque h3 { font-size: 0.98rem; color: var(--azul); margin-bottom: 6px; }
+.bloque .nota { margin-top: 0; }
+.medidas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 12px 0 0; }
+.medidas div { padding: 8px 10px; border-radius: 8px; background: #f6f8fa; }
+.medidas dt { color: var(--texto-suave); font-size: 0.75rem; }
+.medidas dd { margin: 0; font-weight: 600; color: var(--azul); font-variant-numeric: tabular-nums; }
+.ajustes { margin: 12px 0 0; padding-left: 18px; color: #8a5a00; font-size: 0.82rem; }
+.aviso { margin-top: 18px; padding: 12px 14px; border-radius: 8px; font-size: 0.88rem; border-left: 4px solid; }
+.aviso.dentro { background: var(--exito-fondo); border-color: var(--exito); color: var(--exito); }
+.aviso.debajo, .aviso.encima { background: #fff6e5; border-color: var(--acento-oscuro); color: #7a4a00; }
+.barra-confianza { display: flex; height: 10px; border-radius: 5px; overflow: hidden; background: #e9edf2; margin-top: 10px; }
+.barra-confianza i { display: block; height: 100%; width: 0; transition: width 0.5s ease; }
+.conf-alta { background: var(--exito); }
+.conf-media { background: var(--acento); }
+.conf-baja { background: var(--error); }
+.leyenda-confianza { margin-top: 6px; font-size: 0.82rem; color: var(--texto); }
+.sello { display: inline-block; margin-left: 6px; padding: 0 6px; border-radius: 4px; font-size: 0.68rem; font-weight: 700; text-transform: uppercase; vertical-align: middle; }
+.sello-alta { background: var(--exito-fondo); color: var(--exito); }
+.sello-media { background: #fff3d6; color: #8a5a00; }
+.sello-baja { background: var(--error-fondo); color: var(--error); }
+td small { display: block; color: var(--texto-suave); font-size: 0.75rem; }
+
+@media (max-width: 480px) {
+    .medidas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media print {
+    #detallePartidas > summary { display: none; }
+    .barra-confianza i, .conf-alta, .conf-media, .conf-baja { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
