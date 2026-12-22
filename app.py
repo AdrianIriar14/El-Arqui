@@ -207,7 +207,10 @@ def obtener_medidas(imagen, formato, parametros):
         "INSERT OR IGNORE INTO analisis (imagen_sha256, modelo, version_prompt, respuesta_ia, medidas) VALUES (?, ?, ?, ?, ?)",
         huella, MODELO, VERSION_PROMPT, texto, json.dumps({"medidas": medidas, "ajustes": ajustes}, ensure_ascii=False),
     )
-    return db.execute(consulta, huella, MODELO, VERSION_PROMPT)[0]["id"], medidas, ajustes, False
+    # Si otro envío de la misma imagen guardó antes su medición, se usa esa para que el presupuesto coincida.
+    guardado = db.execute(consulta, huella, MODELO, VERSION_PROMPT)[0]
+    datos = json.loads(guardado["medidas"])
+    return guardado["id"], datos["medidas"], datos["ajustes"], False
 
 
 @app.errorhandler(RequestEntityTooLarge)
