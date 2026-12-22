@@ -15,7 +15,22 @@ const barras = {
     materiales: document.getElementById('barraMateriales'),
     mano_obra: document.getElementById('barraManoObra'),
     acabados: document.getElementById('barraAcabados'),
+    instalaciones: document.getElementById('barraInstalaciones'),
+    total_indirectos: document.getElementById('barraIndirectos'),
 };
+const importes = {
+    materiales: document.getElementById('materiales'),
+    mano_obra: document.getElementById('manoObra'),
+    acabados: document.getElementById('acabados'),
+    instalaciones: document.getElementById('instalaciones'),
+    total_indirectos: document.getElementById('indirectos'),
+    total: document.getElementById('total'),
+    costo_m2: document.getElementById('costoM2'),
+};
+const totalUsd = document.getElementById('totalUsd');
+const dolar = document.getElementById('dolar');
+const indirectosDetalle = document.getElementById('indirectosDetalle');
+const notaPrecios = document.getElementById('notaPrecios');
 
 const TEXTO_INICIAL = textoDropZone.textContent;
 
@@ -23,6 +38,8 @@ let imagen = null;
 let analizando = false;
 
 const numero = (valor) => valor.toLocaleString('es-BO', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const fechaLarga = (texto) => new Date(texto.length === 10 ? texto + 'T12:00:00' : texto)
+    .toLocaleDateString('es-BO', { day: 'numeric', month: 'long', year: 'numeric' });
 const bolivianos = (valor) => 'Bs. ' + numero(valor);
 
 function mostrarEstado(texto, tipo) {
@@ -31,10 +48,12 @@ function mostrarEstado(texto, tipo) {
 }
 
 function limpiarResultado() {
-    document.getElementById('materiales').textContent = 'Bs. --,--';
-    document.getElementById('manoObra').textContent = 'Bs. --,--';
-    document.getElementById('acabados').textContent = 'Bs. --,--';
-    document.getElementById('total').textContent = 'Bs. --,--';
+    for (const importe of Object.values(importes)) importe.textContent = 'Bs. --,--';
+    dolar.textContent = 'Bs. --,--';
+    for (const nota of [totalUsd, indirectosDetalle, notaPrecios]) {
+        nota.textContent = '';
+        nota.hidden = true;
+    }
     document.getElementById('area').textContent = '-- m²';
     document.getElementById('tiempo').textContent = '-- Semanas';
     for (const barra of Object.values(barras)) barra.style.width = '0';
@@ -86,10 +105,30 @@ function seleccionarImagen(archivo) {
 }
 
 function mostrarResultado(datos) {
-    document.getElementById('materiales').textContent = bolivianos(datos.materiales);
-    document.getElementById('manoObra').textContent = bolivianos(datos.mano_obra);
-    document.getElementById('acabados').textContent = bolivianos(datos.acabados);
-    document.getElementById('total').textContent = bolivianos(datos.total);
+    for (const [clave, importe] of Object.entries(importes)) importe.textContent = bolivianos(datos[clave]);
+
+    const cambio = datos.tipo_cambio;
+    if (cambio) {
+        dolar.textContent = bolivianos(cambio.paralelo);
+        totalUsd.textContent = `≈ USD ${numero(datos.total_usd)} · USD ${numero(datos.costo_m2_usd)} por m²`;
+        totalUsd.hidden = false;
+    }
+    if (datos.indirectos.length) {
+        indirectosDetalle.textContent = datos.indirectos
+            .map((indirecto) => `${indirecto.nombre} ${numero(indirecto.porcentaje)} %`)
+            .join(' · ');
+        indirectosDetalle.hidden = false;
+    }
+    const notas = [];
+    if (cambio) {
+        const oficial = cambio.oficial ? ` (oficial Bs. ${numero(cambio.oficial)})` : '';
+        const fecha = cambio.consultado_en ? ' del ' + fechaLarga(cambio.consultado_en) : '';
+        notas.push(`Dólar paralelo a Bs. ${numero(cambio.paralelo)}${oficial}, cotización${fecha} según ${cambio.fuente}.`);
+        if (cambio.desactualizado) notas.push('No se pudo actualizar la cotización; se usó la última disponible.');
+    }
+    if (datos.precios_desde) notas.push(`El precio más antiguo del catálogo usado es del ${fechaLarga(datos.precios_desde)}.`);
+    notaPrecios.textContent = notas.join(' ');
+    notaPrecios.hidden = notas.length === 0;
     document.getElementById('area').textContent = numero(datos.area_m2) + ' m²';
     document.getElementById('tiempo').textContent = datos.tiempo + (datos.tiempo === 1 ? ' Semana' : ' Semanas');
 

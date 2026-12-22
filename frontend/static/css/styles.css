@@ -119,6 +119,10 @@ h1, h2, h3, p { margin: 0; }
 .c-materiales { background: var(--azul-suave); }
 .c-mano-obra { background: var(--acento); }
 .c-acabados { background: #0e9384; }
+.c-instalaciones { background: #7c3aed; }
+.c-indirectos { background: #64748b; }
+.categorias .nota { display: block; margin-top: 4px; }
+.total-caja small { color: #cbd5e1; font-size: 0.88rem; font-variant-numeric: tabular-nums; }
 
 details { margin-top: 22px; border-top: 1px solid var(--borde); padding-top: 16px; }
 summary { cursor: pointer; font-weight: 600; color: var(--azul); }
@@ -161,5 +165,6 @@ th:first-child, td:first-child { text-align: left; white-space: normal; }
     .tarjeta { border: none; box-shadow: none; padding: 0; }
     .total-caja { background: none; color: var(--texto); border: 1px solid var(--borde); }
     .total-caja strong { color: var(--texto); }
+    .total-caja small { color: var(--texto-suave); }
     details > summary { display: none; }
 }

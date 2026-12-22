@@ -1,15 +1,18 @@
 import json
 import logging
 import os
+import time
 from pathlib import Path
 
 from cs50 import SQL
 from dotenv import load_dotenv
 from flask import Flask, jsonify, render_template, request
 from google import genai
-from google.genai import types
+from google.genai import errors, types
 from werkzeug.exceptions import RequestEntityTooLarge
 
+import catalogo
+import tipo_cambio
 from presupuesto import (
     M2_POR_SEMANA,
     RespuestaIAInvalida,
@@ -23,6 +26,8 @@ load_dotenv(BASE_DIR / ".env")
 MODELO = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
 FORMATOS_PERMITIDOS = {"image/jpeg", "image/png", "image/webp", "image/heic", "image/heif"}
 TAMANO_MAXIMO_MB = 10
+INTENTOS_IA = 3
+ESPERA_REINTENTO_S = 2
 
 ESQUEMA_RESPUESTA = {
     "type": "OBJECT",
@@ -54,7 +59,16 @@ app = Flask(
 )
 # Margen de 1 MB para las cabeceras del formulario; el tamaño de la imagen se valida aparte.
 app.config["MAX_CONTENT_LENGTH"] = (TAMANO_MAXIMO_MB + 1) * 1024 * 1024
-db = SQL(f"sqlite:///{(BASE_DIR / 'arqui.db').as_posix()}")
+
+RUTA_DB = Path(os.getenv("ARQUI_DB") or BASE_DIR / "arqui.db")
+if not RUTA_DB.exists():
+    # Primera ejecución: se crea la base a partir de db/precios.csv.
+    try:
+        _paralelo, _historico = tipo_cambio.consultar_apis()["paralelo"], tipo_cambio.historico()
+    except RuntimeError:
+        _paralelo = _historico = None
+    catalogo.sincronizar(RUTA_DB, _paralelo, _historico)
+db = SQL(f"sqlite:///{RUTA_DB.as_posix()}")
 
 _cliente = None
 
@@ -72,7 +86,7 @@ def error(mensaje, codigo):
 
 def construir_prompt(catalogo):
     catalogo_ia = [
-        {"id": item["id"], "nombre": item["nombre"], "unidad": item["unidad"]}
+        {"id": item["id"], "categoria": item["categoria"], "nombre": item["nombre"], "unidad": item["unidad"]}
         for item in catalogo
     ]
     return f"""
@@ -81,11 +95,16 @@ Analiza esta imagen de una fachada o plano y estima las cantidades necesarias pa
 Toma en cuenta el contexto cruceño: clima cálido, lluvias, métodos constructivos locales y el uso frecuente de ladrillo y hormigón armado.
 
 REGLAS:
-1. Estima los metros cuadrados (m2) totales de construcción y devuélvelos en "area_m2".
-2. Calcula cantidades realistas para cada ítem del catálogo basándote en esos m2, respetando la unidad de cada ítem.
-3. Para la mano de obra considera que la obra dura 1 semana por cada {M2_POR_SEMANA} m2.
-4. Usa únicamente los "id" del catálogo e incluye solo los ítems con cantidad mayor a 0.
-5. Si la imagen no es una fachada, un plano o una construcción, devuelve "area_m2": 0 y "items": [].
+1. Estima los metros cuadrados (m2) totales de construcción cubierta y devuélvelos en "area_m2".
+   - Si la imagen tiene cotas o medidas, calcula la superficie con ellas: suma las cotas de cada lado para obtener el largo y el ancho totales, y descuenta los espacios sin techo.
+   - Incluye galerías y espacios techados, y multiplica por el número de plantas.
+   - Si no hay medidas, estima la superficie por la escala de puertas, ventanas y ambientes.
+2. Calcula cantidades realistas para la obra completa (cimientos, estructura, muros, cubierta, revoques, pisos, aberturas, pintura e instalaciones) basándote en esos m2 y respetando la unidad de cada ítem.
+3. No cuentes dos veces el mismo trabajo: usa el hormigón premezclado para cimientos, columnas, vigas y losas, y el cemento, la arena y el ripio para muros, revoques y contrapisos.
+4. Elige un solo tipo de ladrillo y un solo tipo de cubierta, los que mejor correspondan a la imagen.
+5. Para la mano de obra considera que la obra dura 1 semana por cada {M2_POR_SEMANA} m2, con jornadas de 6 días por semana.
+6. Usa únicamente los "id" del catálogo e incluye solo los ítems con cantidad mayor a 0.
+7. Si la imagen no es una fachada, un plano o una construcción, devuelve "area_m2": 0 y "items": [].
 
 CATÁLOGO DISPONIBLE:
 {json.dumps(catalogo_ia, ensure_ascii=False, indent=2)}
@@ -93,16 +112,23 @@ CATÁLOGO DISPONIBLE:
 
 
 def consultar_ia(prompt, imagen, formato):
-    respuesta = obtener_cliente().models.generate_content(
-        model=MODELO,
-        contents=[prompt, types.Part.from_bytes(data=imagen, mime_type=formato)],
-        config=types.GenerateContentConfig(
-            temperature=0.0,
-            response_mime_type="application/json",
-            response_schema=ESQUEMA_RESPUESTA,
-        ),
-    )
-    return respuesta.text
+    for intento in range(INTENTOS_IA):
+        try:
+            respuesta = obtener_cliente().models.generate_content(
+                model=MODELO,
+                contents=[prompt, types.Part.from_bytes(data=imagen, mime_type=formato)],
+                config=types.GenerateContentConfig(
+                    temperature=0.0,
+                    response_mime_type="application/json",
+                    response_schema=ESQUEMA_RESPUESTA,
+                ),
+            )
+            return respuesta.text
+        except errors.ServerError:
+            # Gemini responde 503 cuando está saturado; suele pasar al reintentar.
+            if intento == INTENTOS_IA - 1:
+                raise
+            time.sleep(ESPERA_REINTENTO_S)
 
 
 @app.errorhandler(RequestEntityTooLarge)
@@ -133,12 +159,14 @@ def analizar_presupuesto():
         app.logger.error("Falta la variable GEMINI_API_KEY")
         return error("El servidor no tiene configurada la clave de la IA.", 503)
 
-    catalogo = db.execute(
-        "SELECT id, categoria, nombre, unidad, precio_unitario FROM items_construccion"
+    items = db.execute(
+        "SELECT id, categoria, nombre, unidad, precio_unitario, tipo_cambio_ref, sensibilidad_dolar, "
+        "fuente, fecha_precio FROM items_construccion WHERE activo = 1 ORDER BY id"
     )
+    parametros = {fila["clave"]: fila["valor"] for fila in db.execute("SELECT clave, valor FROM parametros")}
 
     try:
-        texto = consultar_ia(construir_prompt(catalogo), imagen, archivo.mimetype)
+        texto = consultar_ia(construir_prompt(items), imagen, archivo.mimetype)
     except Exception:
         app.logger.exception("Falló la consulta a Gemini")
         return error("No se pudo consultar a la IA. Intenta de nuevo en unos minutos.", 502)
@@ -147,7 +175,7 @@ def analizar_presupuesto():
 
     try:
         area_m2, cantidades = interpretar_respuesta(texto)
-        return jsonify(calcular_presupuesto(catalogo, area_m2, cantidades))
+        return jsonify(calcular_presupuesto(items, area_m2, cantidades, tipo_cambio.obtener(db), parametros))
     except RespuestaIAInvalida as problema:
         app.logger.warning("Respuesta de la IA no utilizable: %s", problema)
         return error(f"{problema}. Prueba con una imagen más clara de la fachada o plano.", 422)

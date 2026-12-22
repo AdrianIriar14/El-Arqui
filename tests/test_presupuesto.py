@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-from presupuesto import RespuestaIAInvalida, calcular_presupuesto, interpretar_respuesta
+from presupuesto import RespuestaIAInvalida, calcular_presupuesto, interpretar_respuesta, precio_ajustado
 
 CATALOGO = [
     {"id": 1, "categoria": "Material Base", "nombre": "Cemento", "unidad": "Bolsa", "precio_unitario": 66.5},
@@ -70,3 +70,33 @@ def test_subtotal_coincide_con_la_cantidad_mostrada():
 @pytest.mark.parametrize("area, semanas", [(1, 1), (15, 1), (16, 2), (150, 10)])
 def test_tiempo_es_una_semana_cada_15_m2(area, semanas):
     assert calcular_presupuesto(CATALOGO, area, {1: 1})["tiempo"] == semanas
+
+
+def test_precio_se_ajusta_solo_en_la_parte_ligada_al_dolar():
+    item = {"precio_unitario": 100, "tipo_cambio_ref": 10, "sensibilidad_dolar": 0.5}
+    assert precio_ajustado(item, 12) == 110
+    assert precio_ajustado(item, 8) == 90
+    assert precio_ajustado(item, 10) == 100
+    assert precio_ajustado(item, None) == 100
+    assert precio_ajustado({**item, "sensibilidad_dolar": 0}, 12) == 100
+    assert precio_ajustado({**item, "sensibilidad_dolar": 1}, 12) == 120
+
+
+def test_costos_indirectos_se_acumulan_en_orden():
+    resultado = calcular_presupuesto(
+        CATALOGO, 50, {1: 100},
+        tipo_cambio={"paralelo": 10},
+        parametros={"gastos_generales_pct": 10, "utilidad_pct": 10, "impuestos_pct": 3.09},
+    )
+    assert resultado["costo_directo"] == 6650
+    assert [indirecto["monto"] for indirecto in resultado["indirectos"]] == [665, 731.5, 248.64]
+    assert resultado["total"] == 8295.14
+    assert resultado["total_indirectos"] == 1645.14
+    assert resultado["total_usd"] == 829.51
+    assert resultado["costo_m2"] == 165.9
+
+
+def test_sin_parametros_el_total_es_el_costo_directo():
+    resultado = calcular_presupuesto(CATALOGO, 50, {1: 100})
+    assert resultado["total"] == resultado["costo_directo"] == 6650
+    assert resultado["indirectos"] == [] and resultado["total_usd"] is None
