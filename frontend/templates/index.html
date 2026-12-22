@@ -27,7 +27,7 @@
             <div class="contenedor">
                 <p class="etiqueta">Estimación de obra asistida por IA</p>
                 <h1>Del plano al presupuesto en segundos</h1>
-                <p class="bajada">Sube la imagen de un plano o una fachada. El Arqui estima las cantidades de obra y calcula el costo con precios del catálogo local, en bolivianos.</p>
+                <p class="bajada">Sube la imagen de un plano o una fachada. La IA mide la vivienda; El Arqui calcula las cantidades con rendimientos por partida de obra y precios actuales de Santa Cruz, en bolivianos.</p>
             </div>
         </section>
 
@@ -45,7 +45,7 @@
                 </label>
                 <div class="estado" id="estado" role="status" aria-live="polite">Esperando una imagen.</div>
                 <button class="boton" id="btnAnalizar" type="button">Analizar presupuesto</button>
-                <p class="nota">La imagen se envía solo para el análisis; no se guarda en el servidor.</p>
+                <p class="nota">La imagen se envía solo para el análisis; el servidor guarda su huella y las medidas leídas, no la imagen.</p>
             </div>
 
             <div class="tarjeta resultados" aria-live="polite">
@@ -62,7 +62,7 @@
 
                 <div class="indicadores">
                     <div><span>Superficie estimada</span><strong id="area">-- m²</strong></div>
-                    <div><span>Plazo de obra</span><strong id="tiempo">-- Semanas</strong></div>
+                    <div><span>Plazo de obra</span><strong id="tiempo">-- Semanas</strong><small id="jornales" hidden></small></div>
                     <div><span>Costo por m²</span><strong id="costoM2">Bs. --,--</strong></div>
                     <div><span>Dólar paralelo</span><strong id="dolar">Bs. --,--</strong></div>
                 </div>
@@ -85,14 +85,53 @@
                         <div class="barra-progreso"><i id="barraInstalaciones" class="c-instalaciones"></i></div>
                     </li>
                     <li>
+                        <div class="categoria-linea"><span>Equipo y herramientas</span><strong id="equipo">Bs. --,--</strong></div>
+                        <div class="barra-progreso"><i id="barraEquipo" class="c-equipo"></i></div>
+                    </li>
+                    <li>
                         <div class="categoria-linea"><span>Costos indirectos</span><strong id="indirectos">Bs. --,--</strong></div>
                         <div class="barra-progreso"><i id="barraIndirectos" class="c-indirectos"></i></div>
                         <small class="nota" id="indirectosDetalle" hidden></small>
                     </li>
                 </ul>
 
+                <div class="aviso" id="avisoMercado" role="note" hidden></div>
+
+                <section class="bloque" id="bloqueMedidas" hidden>
+                    <h3>Medidas leídas de la imagen</h3>
+                    <p class="nota" id="fuenteMedidas"></p>
+                    <dl class="medidas" id="listaMedidas"></dl>
+                    <ul class="ajustes" id="listaAjustes" hidden></ul>
+                </section>
+
+                <section class="bloque" id="bloqueConfianza" hidden>
+                    <h3>Confiabilidad de los precios</h3>
+                    <div class="barra-confianza" aria-hidden="true">
+                        <i class="conf-alta" id="confAlta"></i><i class="conf-media" id="confMedia"></i><i class="conf-baja" id="confBaja"></i>
+                    </div>
+                    <p class="leyenda-confianza" id="confianzaTexto"></p>
+                    <p class="nota" id="confianzaBaja" hidden></p>
+                </section>
+
+                <details id="detallePartidas" hidden>
+                    <summary>Ver partidas de obra</summary>
+                    <div class="tabla-scroll">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Partida</th>
+                                    <th>Cantidad</th>
+                                    <th>Precio unitario</th>
+                                    <th>Subtotal</th>
+                                </tr>
+                            </thead>
+                            <tbody id="partidasCuerpo"></tbody>
+                        </table>
+                    </div>
+                </details>
+
                 <details id="detalle" hidden>
-                    <summary>Ver detalle por ítem</summary>
+                    <summary>Ver detalle por insumo</summary>
                     <div class="tabla-scroll">
                         <table>
                             <thead>
@@ -108,7 +147,8 @@
                     </div>
                 </details>
                 <p class="nota" id="notaPrecios" hidden></p>
-                <p class="nota">Estimación referencial. Las cantidades las estima la IA; los precios provienen del catálogo de Santa Cruz y se ajustan según la variación del dólar.</p>
+                <p class="nota" id="notaAnalisis" hidden></p>
+                <p class="nota">Estimación referencial. La IA solo mide; las cantidades salen de rendimientos fijos por partida y los precios del catálogo de Santa Cruz se ajustan según la variación del dólar.</p>
             </div>
         </section>
 
@@ -122,13 +162,13 @@
                 </li>
                 <li>
                     <span class="paso-numero">2</span>
-                    <h3>La IA estima cantidades</h3>
-                    <p>Calcula la superficie y cuánto se necesita de cada ítem del catálogo.</p>
+                    <h3>La IA mide la vivienda</h3>
+                    <p>Lee las cotas o la escala: superficie, muros, puertas, ventanas, baños y tipo de cubierta. La misma imagen siempre reutiliza su medición.</p>
                 </li>
                 <li>
                     <span class="paso-numero">3</span>
                     <h3>El Arqui calcula el costo</h3>
-                    <p>Aplica los precios de Santa Cruz ajustados al dólar del día, suma los costos indirectos y estima una semana de obra por cada 15 m².</p>
+                    <p>Multiplica las medidas por los rendimientos de cada partida de obra, aplica los precios de Santa Cruz ajustados al dólar del día, las cargas sociales y los costos indirectos, y calcula el plazo según los jornales.</p>
                 </li>
             </ol>
         </section>
