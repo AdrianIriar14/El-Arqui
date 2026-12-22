@@ -1,0 +1,5 @@
+clave,valor,descripcion
+gastos_generales_pct,10,Gastos generales y administrativos (% del costo directo)
+utilidad_pct,10,Utilidad de la constructora (% del costo directo más gastos generales)
+impuestos_pct,3.09,Impuesto a las Transacciones (% del subtotal con utilidad)
+tipo_cambio_respaldo,11.88,Bs por dólar que se usa solo si nunca se pudo consultar la cotización

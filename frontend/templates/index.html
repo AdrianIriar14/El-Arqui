@@ -57,11 +57,14 @@
                 <div class="total-caja">
                     <span>Costo total estimado</span>
                     <strong id="total">Bs. --,--</strong>
+                    <small id="totalUsd" hidden></small>
                 </div>
 
                 <div class="indicadores">
                     <div><span>Superficie estimada</span><strong id="area">-- m²</strong></div>
                     <div><span>Plazo de obra</span><strong id="tiempo">-- Semanas</strong></div>
+                    <div><span>Costo por m²</span><strong id="costoM2">Bs. --,--</strong></div>
+                    <div><span>Dólar paralelo</span><strong id="dolar">Bs. --,--</strong></div>
                 </div>
 
                 <ul class="categorias">
@@ -76,6 +79,15 @@
                     <li>
                         <div class="categoria-linea"><span>Acabados</span><strong id="acabados">Bs. --,--</strong></div>
                         <div class="barra-progreso"><i id="barraAcabados" class="c-acabados"></i></div>
+                    </li>
+                    <li>
+                        <div class="categoria-linea"><span>Instalaciones</span><strong id="instalaciones">Bs. --,--</strong></div>
+                        <div class="barra-progreso"><i id="barraInstalaciones" class="c-instalaciones"></i></div>
+                    </li>
+                    <li>
+                        <div class="categoria-linea"><span>Costos indirectos</span><strong id="indirectos">Bs. --,--</strong></div>
+                        <div class="barra-progreso"><i id="barraIndirectos" class="c-indirectos"></i></div>
+                        <small class="nota" id="indirectosDetalle" hidden></small>
                     </li>
                 </ul>
 
@@ -95,7 +107,8 @@
                         </table>
                     </div>
                 </details>
-                <p class="nota">Estimación referencial. Las cantidades las estima la IA; los precios provienen del catálogo local.</p>
+                <p class="nota" id="notaPrecios" hidden></p>
+                <p class="nota">Estimación referencial. Las cantidades las estima la IA; los precios provienen del catálogo de Santa Cruz y se ajustan según la variación del dólar.</p>
             </div>
         </section>
 
@@ -115,7 +128,7 @@
                 <li>
                     <span class="paso-numero">3</span>
                     <h3>El Arqui calcula el costo</h3>
-                    <p>Multiplica cada cantidad por su precio unitario y estima una semana de obra por cada 15 m².</p>
+                    <p>Aplica los precios de Santa Cruz ajustados al dólar del día, suma los costos indirectos y estima una semana de obra por cada 15 m².</p>
                 </li>
             </ol>
         </section>
