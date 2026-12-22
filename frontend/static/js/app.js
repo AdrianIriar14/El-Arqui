@@ -29,6 +29,7 @@ const importes = {
     instalaciones: $('instalaciones'),
     total_indirectos: $('indirectos'),
     total: $('total'),
+    costo_m2: $('costoM2'),
 };
 const notas = ['totalUsd', 'indirectosDetalle', 'notaPrecios', 'notaAnalisis', 'jornales', 'avisoMercado', 'confianzaBaja'].map($);
 const bloques = ['bloqueMedidas', 'bloqueConfianza', 'detallePartidas', 'detalle'].map($);
@@ -245,8 +246,9 @@ function mostrarResultado(datos) {
         barras[clave].style.width = datos.total ? (100 * (datos[clave] || 0) / datos.total).toFixed(1) + '%' : '0';
     }
     importes.total.textContent = bolivianos(datos.total);
+    importes.costo_m2.textContent = bolivianos(datos.costo_m2);
     escribir($('totalUsd'), datos.total_usd
-        ? `≈ USD ${numero(datos.total_usd)} · ${bolivianos(datos.costo_m2)} por m² (USD ${numero(datos.costo_m2_usd)})` : '');
+        ? `≈ USD ${numero(datos.total_usd)} · USD ${numero(datos.costo_m2_usd)} por m²` : '');
     $('area').textContent = numero(datos.metricas.area_construida) + ' m²';
     $('tiempo').textContent = `${datos.tiempo} ${datos.tiempo === 1 ? 'Semana' : 'Semanas'}`;
     escribir($('jornales'), `${numero(datos.jornales, 0)} jornales`);
@@ -254,7 +256,7 @@ function mostrarResultado(datos) {
     const cambio = datos.tipo_cambio || {};
     $('dolar').textContent = cambio.paralelo ? bolivianos(cambio.paralelo) : 'Bs. --,--';
     escribir($('indirectosDetalle'), (datos.indirectos || [])
-        .map((indirecto) => `${indirecto.nombre} ${numero(indirecto.porcentaje * 100, 2).replace(/,00$/, '')} %: ${bolivianos(indirecto.monto)}`)
+        .map((indirecto) => `${indirecto.nombre} ${numero(indirecto.porcentaje, 2).replace(/,00$/, '')} %: ${bolivianos(indirecto.monto)}`)
         .join(' · '));
 
     const partesPrecio = [];
