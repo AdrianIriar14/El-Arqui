@@ -20,7 +20,14 @@ class CatalogoInvalido(ValueError):
 
 def _leer_csv(ruta):
     with open(ruta, newline="", encoding="utf-8-sig") as archivo:
-        return list(csv.DictReader(archivo))
+        filas = list(csv.DictReader(archivo))
+    for linea, fila in enumerate(filas, start=2):
+        # Pasa al escribir un decimal con coma (3,09): el CSV lo parte en dos columnas.
+        if None in fila:
+            raise CatalogoInvalido(
+                f"{Path(ruta).name}, línea {linea}: sobran columnas. Usa punto decimal y comillas si el texto lleva comas"
+            )
+    return filas
 
 
 def _decimal(fila, columna, linea, minimo=0.0, maximo=None):
@@ -79,7 +86,15 @@ def sincronizar(ruta_db, tipo_cambio_actual=None, historico=None, carpeta=CARPET
     """
     carpeta = Path(carpeta)
     items = leer_precios(carpeta / "precios.csv")
-    parametros = _leer_csv(carpeta / "parametros.csv")
+    # Todo se valida antes de abrir la base para no dejarla a medio crear.
+    parametros = [
+        ((fila.get("clave") or "").strip(), _decimal(fila, "valor", linea), (fila.get("descripcion") or "").strip())
+        for linea, fila in enumerate(_leer_csv(carpeta / "parametros.csv"), start=2)
+    ]
+    respaldo = dict((clave, valor) for clave, valor, _ in parametros).get("tipo_cambio_respaldo")
+    if not respaldo:
+        raise CatalogoInvalido("Falta 'tipo_cambio_respaldo' en parametros.csv")
+    tipo_cambio_actual = tipo_cambio_actual or respaldo
     resumen = {"nuevos": 0, "actualizados": 0, "desactivados": 0, "total": len(items)}
 
     with closing(sqlite3.connect(ruta_db)) as conexion, conexion:
@@ -87,34 +102,29 @@ def sincronizar(ruta_db, tipo_cambio_actual=None, historico=None, carpeta=CARPET
         if columnas and "codigo" not in columnas:
             raise CatalogoInvalido(f"{Path(ruta_db).name} es de una versión anterior. Bórrala y vuelve a ejecutar.")
         conexion.executescript((carpeta / "schema.sql").read_text(encoding="utf-8"))
-        for linea, fila in enumerate(parametros, start=2):
-            conexion.execute(
-                "INSERT INTO parametros (clave, valor, descripcion) VALUES (?, ?, ?) "
-                "ON CONFLICT (clave) DO UPDATE SET valor = excluded.valor, descripcion = excluded.descripcion",
-                ((fila.get("clave") or "").strip(), _decimal(fila, "valor", linea), (fila.get("descripcion") or "").strip()),
-            )
-        if tipo_cambio_actual is None:
-            fila = conexion.execute("SELECT valor FROM parametros WHERE clave = 'tipo_cambio_respaldo'").fetchone()
-            if fila is None:
-                raise CatalogoInvalido("Falta 'tipo_cambio_respaldo' en parametros.csv")
-            tipo_cambio_actual = fila[0]
+        conexion.executemany(
+            "INSERT INTO parametros (clave, valor, descripcion) VALUES (?, ?, ?) "
+            "ON CONFLICT (clave) DO UPDATE SET valor = excluded.valor, descripcion = excluded.descripcion",
+            parametros,
+        )
 
         for item in items:
             actual = conexion.execute(
                 "SELECT id, precio_unitario, fecha_precio, tipo_cambio_ref FROM items_construccion WHERE codigo = ?",
                 (item["codigo"],),
             ).fetchone()
-            cambio_precio = (
-                actual is None
-                or float(actual[1]) != item["precio_bs"]
-                or actual[2] != item["fecha_precio"]
-                or (item["tipo_cambio"] is not None and float(actual[3]) != item["tipo_cambio"])
+            mismo_precio = (
+                actual is not None
+                and float(actual[1]) == item["precio_bs"]
+                and actual[2] == item["fecha_precio"]
             )
-            referencia = actual[3] if not cambio_precio else (
+            # Sin cotización en el CSV ni en el histórico se conserva la que ya tenía el precio.
+            referencia = (
                 item["tipo_cambio"]
                 or _cotizacion_en(historico or {}, item["fecha_precio"])
-                or tipo_cambio_actual
+                or (float(actual[3]) if mismo_precio else tipo_cambio_actual)
             )
+            cambio_precio = not mismo_precio or float(actual[3]) != referencia
             datos = (
                 item["categoria"], item["nombre"], item["unidad"], item["precio_bs"], referencia,
                 item["sensibilidad_dolar"], item["fuente"], item["fecha_precio"],

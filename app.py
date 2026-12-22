@@ -63,10 +63,12 @@ app.config["MAX_CONTENT_LENGTH"] = (TAMANO_MAXIMO_MB + 1) * 1024 * 1024
 RUTA_DB = Path(os.getenv("ARQUI_DB") or BASE_DIR / "arqui.db")
 if not RUTA_DB.exists():
     # Primera ejecución: se crea la base a partir de db/precios.csv.
+    _paralelo = _historico = None
     try:
-        _paralelo, _historico = tipo_cambio.consultar_apis()["paralelo"], tipo_cambio.historico()
+        _paralelo = tipo_cambio.consultar_apis()["paralelo"]
+        _historico = tipo_cambio.historico()
     except RuntimeError:
-        _paralelo = _historico = None
+        pass
     catalogo.sincronizar(RUTA_DB, _paralelo, _historico)
 db = SQL(f"sqlite:///{RUTA_DB.as_posix()}")
 

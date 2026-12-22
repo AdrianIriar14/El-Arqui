@@ -90,3 +90,24 @@ def test_csv_invalido_no_cambia_la_base(datos, original, roto):
 def test_el_catalogo_real_es_valido(tmp_path):
     resumen = catalogo.sincronizar(tmp_path / "real.db")
     assert resumen["nuevos"] == resumen["total"] > 20
+
+
+def test_parametros_invalidos_no_dejan_una_base_a_medias(datos):
+    ruta, carpeta = datos
+    archivo = carpeta / "parametros.csv"
+    original = archivo.read_text(encoding="utf-8")
+    archivo.write_text(original.replace("impuestos_pct,0,", "impuestos_pct,3,09,"), encoding="utf-8")
+    with pytest.raises(catalogo.CatalogoInvalido):
+        catalogo.sincronizar(ruta, 12, carpeta=carpeta)
+    assert not ruta.exists()
+
+
+def test_quitar_la_cotizacion_del_csv_vuelve_a_la_del_historico(datos):
+    ruta, carpeta = datos
+    historico = {"2026-01-05": 9.6}
+    catalogo.sincronizar(ruta, 12, historico, carpeta=carpeta)
+    archivo = carpeta / "precios.csv"
+    archivo.write_text(PRECIOS.replace("Prueba,2026-01-10,10", "Prueba,2026-01-10,"), encoding="utf-8")
+    assert catalogo.sincronizar(ruta, 12, historico, carpeta=carpeta)["actualizados"] == 1
+    assert consultar(ruta, "SELECT tipo_cambio_ref FROM items_construccion WHERE codigo = 'CEMENTO'") == [(9.6,)]
+    assert catalogo.sincronizar(ruta, 12, historico, carpeta=carpeta)["actualizados"] == 0
